@@ -25,7 +25,7 @@ export default function NavMenu({ onNavigate }: NavMenuProps) {
   {
     id: 1,
     title: "Eletrônicos",
-    image: "/assets/image.png",
+    image: "https://images.unsplash.com/photo-1498049794561-7780e7231661?auto=format&fit=crop&w=320&q=85",
     columns: [
       {
         id: 1,
@@ -62,7 +62,7 @@ export default function NavMenu({ onNavigate }: NavMenuProps) {
   {
     id: 2,
     title: "Moda",
-    image: "/assets/image.png",
+    image: "https://images.unsplash.com/photo-1445205170230-053b83016050?auto=format&fit=crop&w=320&q=85",
     columns: [
       {
         id: 1,
@@ -99,7 +99,7 @@ export default function NavMenu({ onNavigate }: NavMenuProps) {
   {
     id: 3,
     title: "Esportes",
-    image: "/assets/image.png",
+    image: "https://images.unsplash.com/photo-1461896836934-ffe607ba8211?auto=format&fit=crop&w=320&q=85",
     columns: [
       {
         id: 1,
@@ -136,7 +136,7 @@ export default function NavMenu({ onNavigate }: NavMenuProps) {
   {
     id: 4,
     title: "Casa",
-    image: "/assets/image.png",
+    image: "https://images.unsplash.com/photo-1484154218962-a197022b5858?auto=format&fit=crop&w=320&q=85",
     columns: [
       {
         id: 1,
@@ -173,7 +173,7 @@ export default function NavMenu({ onNavigate }: NavMenuProps) {
   {
     id: 5,
     title: "Beleza",
-    image: "/assets/image.png",
+    image: "https://images.unsplash.com/photo-1596462502278-27bfdc403348?auto=format&fit=crop&w=320&q=85",
     columns: [
       {
         id: 1,
@@ -210,7 +210,7 @@ export default function NavMenu({ onNavigate }: NavMenuProps) {
   {
     id: 6,
     title: "Games",
-    image: "/assets/image.png",
+    image: "https://images.unsplash.com/photo-1493711662062-fa541adb3fc8?auto=format&fit=crop&w=320&q=85",
     columns: [
       {
         id: 1,
@@ -247,7 +247,7 @@ export default function NavMenu({ onNavigate }: NavMenuProps) {
   {
     id: 7,
     title: "Automotivo",
-    image: "/assets/image.png",
+    image: "https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=320&q=85",
     columns: [
       {
         id: 1,
@@ -284,7 +284,7 @@ export default function NavMenu({ onNavigate }: NavMenuProps) {
   {
     id: 8,
     title: "Livros",
-    image: "/assets/image.png",
+    image: "https://images.unsplash.com/photo-1512820790803-83ca734da794?auto=format&fit=crop&w=320&q=85",
     columns: [
       {
         id: 1,
@@ -321,7 +321,7 @@ export default function NavMenu({ onNavigate }: NavMenuProps) {
   {
     id: 9,
     title: "Saúde",
-    image: "/assets/image.png",
+    image: "https://images.unsplash.com/photo-1538805060514-97d9cc17730c?auto=format&fit=crop&w=320&q=85",
     columns: [
       {
         id: 1,
@@ -360,14 +360,21 @@ export default function NavMenu({ onNavigate }: NavMenuProps) {
   const activeCategory = categories.find((category) => category.id === activeCategoryId) ?? categories[0];
   return (
     <nav className="relative w-full bg-gradient-to-r from-[#8F5CFF] to-[#1A7FF0] text-white">
-      <ul className="flex items-center justify-between gap-0 overflow-x-auto py-3 px-4 md:px-6 lg:px-[97px]">
+      <ul className="flex items-center justify-between gap-0 overflow-x-auto py-3 px-4 md:px-6 lg:overflow-x-visible lg:px-8 xl:px-[97px]">
         {links.map((link) => {
           const isActive = pathname === link.to && link.to !== "#";
           const isCategorias = link.label === "Categorias";
           const Icon = link.icon;
 
           return (
-            <li key={link.label}className={ `px-20 ${link.label !== links[links.length - 1].label ? "border-r border-white/30" : ""}`} >
+            <li
+              key={link.label}
+              className={`shrink-0 whitespace-nowrap px-3 sm:px-4 lg:px-3 xl:px-4 2xl:px-8 ${
+                link.label !== links[links.length - 1].label
+                  ? "border-r border-white/30"
+                  : ""
+              }`}
+            >
               {isCategorias ? (
                 <button
                   type="button"
@@ -404,8 +411,8 @@ export default function NavMenu({ onNavigate }: NavMenuProps) {
                     id="categories-menu"
                     className="absolute left-0 right-0 top-full z-40 pt-3"
                   >
-                    <div className="mx-[97px] rounded-2xl bg-white p-6 text-[#1A1C27] shadow-xl">
-                      <div className="flex items-start gap-20 overflow-x-auto pb-4">
+                    <div className="mx-2 max-h-[calc(100dvh-8rem)] overflow-y-auto rounded-2xl bg-white p-6 text-[#1A1C27] shadow-xl sm:mx-4 lg:mx-8 lg:max-h-none lg:overflow-visible xl:mx-[97px]">
+                      <div className="flex items-start gap-4 overflow-x-auto pb-4 sm:gap-6 lg:gap-10 xl:gap-20">
                         {categories.map((item) => (
                           <button
                             key={item.id}

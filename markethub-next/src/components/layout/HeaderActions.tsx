@@ -5,6 +5,7 @@ import {
   FiBox,
   FiChevronDown,
   FiCreditCard,
+  FiDollarSign,
   FiHeart,
   FiLogOut,
   FiMapPin,
@@ -16,6 +17,7 @@ import {
 } from "react-icons/fi";
 import { HiOutlineBuildingStorefront } from "react-icons/hi2";
 import { useRouter } from "next/navigation";
+import { fetchCurrentStore } from "@/lib/stores";
 
 interface ActionsProps {
   variant?: "full" | "compact";
@@ -68,6 +70,8 @@ export default function Actions({ variant = "full" }: ActionsProps) {
   const menuRef = useRef<HTMLDivElement | null>(null);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [user, setUser] = useState<HeaderUser | null>(null);
+  const [storeName, setStoreName] = useState("");
+  const [storeLogo, setStoreLogo] = useState<string | null>(null);
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
   const [isDarkMode, setIsDarkMode] = useState(false);
 
@@ -122,6 +126,20 @@ export default function Actions({ variant = "full" }: ActionsProps) {
             email: data?.email,
           });
         }
+
+        try {
+          const store = await fetchCurrentStore(token);
+
+          if (isMounted) {
+            setStoreName(store.name ?? "");
+            setStoreLogo(store.logo ?? null);
+          }
+        } catch {
+          if (isMounted) {
+            setStoreName("");
+            setStoreLogo(null);
+          }
+        }
       } catch {
         if (isMounted) {
           setUser(null);
@@ -161,6 +179,7 @@ export default function Actions({ variant = "full" }: ActionsProps) {
 
   const menuItems = [
     { label: "Meu perfil", href: "/users", icon: FiUser },
+    { label: "Meu saldo", href: "/dashboard", icon: FiDollarSign },
     { label: "Minha loja", href: "/cadastrarloja", icon: HiOutlineBuildingStorefront },
     { label: "Meus pedidos", href: "/pedidos", icon: FiBox },
     { label: "Endereços", href: "/clientes", icon: FiMapPin },
@@ -168,9 +187,14 @@ export default function Actions({ variant = "full" }: ActionsProps) {
     { label: "Configurações", href: "/configuracoes", icon: FiSettings },
   ];
   const displayName = user?.name || user?.email || "Minha conta";
+  const accountLabel = storeName || displayName;
 
   return (
-    <div className="flex items-center justify-between gap-4 md:gap-6 lg:justify-end flex-nowrap">
+    <div
+      className={`flex flex-nowrap items-center justify-between gap-2 sm:gap-4 md:gap-6 lg:justify-end ${
+        isCompact ? "ml-auto max-w-full" : "shrink-0"
+      }`}
+    >
       <button
         type="button"
         onClick={toggleTheme}
@@ -224,13 +248,21 @@ export default function Actions({ variant = "full" }: ActionsProps) {
               aria-expanded={isUserMenuOpen}
               aria-haspopup="menu"
             >
-              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-[#8F5CFF] to-[#1A7FF0] text-xs font-bold text-white shadow-sm">
-                {getInitials(user)}
-              </span>
+              {storeLogo ? (
+                <img
+                  src={storeLogo}
+                  alt={`Foto da loja ${accountLabel}`}
+                  className="h-9 w-9 rounded-full border border-gray-200 object-cover shadow-sm"
+                />
+              ) : (
+                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-[#8F5CFF] to-[#1A7FF0] text-xs font-bold text-white shadow-sm">
+                  {storeName ? storeName.slice(0, 1).toUpperCase() : getInitials(user)}
+                </span>
+              )}
               {!isCompact ? (
                 <>
                   <span className="hidden max-w-[150px] truncate text-sm font-bold lg:inline">
-                    {displayName}
+                    {accountLabel}
                   </span>
                   <FiChevronDown className="hidden h-4 w-4 lg:block" />
                 </>

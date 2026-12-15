@@ -1,2 +1,31 @@
-# Ignore local backend workspace
-markethub-backend-nestjs/
+# Environment files
+.env
+.env.*
+!.env.example
+markethub-backend-nestjs/.env
+markethub-backend-nestjs/.env.*
+!markethub-backend-nestjs/.env.example
+markethub-next/.env
+markethub-next/.env.*
+!markethub-next/.env.example
+apps/shopee-service/.env
+apps/shopee-service/.env.*
+!apps/shopee-service/.env.example
+
+# Dependencies and build output
+node_modules/
+dist/
+.next/
+markethub-backend-nestjs/node_modules/
+markethub-backend-nestjs/dist/
+markethub-backend-nestjs/src/generated/
+markethub-backend-nestjs/prisma/dev.db
+markethub-backend-nestjs/uploads/
+markethub-next/node_modules/
+markethub-next/.next/
+apps/shopee-service/node_modules/
+apps/shopee-service/dist/
+
+# Logs
+*.log
+npm-debug.log*

@@ -64,9 +64,17 @@ const Loja = ({ storeData, canManageStore }: LojaProps) => {
                 const hasImages = storeProducts.some(
                     (product) => product.images && product.images.length > 0
                 );
+                const missingCoverMetadata = storeProducts.some(
+                    (product) =>
+                        (product.images?.length ?? 0) > 1 &&
+                        !product.images?.some((image) => image.isCover === true)
+                );
 
-                // Evita renderizar produtos incompletos quando a resposta da loja não traz imagens.
-                if (storeProducts.length > 0 && hasImages) {
+                if (
+                    storeProducts.length > 0 &&
+                    hasImages &&
+                    !missingCoverMetadata
+                ) {
                     if (isMounted) {
                         setProducts(storeProducts);
                     }
@@ -162,15 +170,10 @@ const Loja = ({ storeData, canManageStore }: LojaProps) => {
             <HeaderMain />
 
             <section className="w-full px-4 pt-6 md:px-6 lg:px-[97px]">
-                <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#6B3CF1] to-[#1A7FF0] px-6 py-10 md:px-10">
-
-                    <div className="pointer-events-none absolute left-6 top-10 h-40 w-40 rounded-full bg-white/10 blur-2xl" />
-
-                    <div className="pointer-events-none absolute right-10 top-6 h-48 w-48 rounded-full border border-white/15" />
-
-                    <div className="pointer-events-none absolute right-16 top-12 h-28 w-28 rounded-full border border-white/20" />
-
-                <StoreProfileHeader storeName={storeData?.name} />
+                <div className="relative">
+                <StoreProfileHeader
+                    storeBanner={storeData?.banner}
+                />
                 </div>
 
                 <StoreNav canManageStore={canManageStore} />
