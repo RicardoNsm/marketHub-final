@@ -94,6 +94,18 @@ export class StoresController {
         { name: 'banner', maxCount: 1 },
       ],
       {
+        limits: {
+          fileSize: 5 * 1024 * 1024,
+          files: 2,
+        },
+        fileFilter: (_req, file, callback) => {
+          const allowedTypes = ['image/png', 'image/jpeg', 'image/webp']
+          if (!allowedTypes.includes(file.mimetype)) {
+            callback(new BadRequestException('Formato inválido. Envie uma imagem PNG, JPG ou WEBP.'), false)
+            return
+          }
+          callback(null, true)
+        },
         storage: diskStorage({
           destination: join(process.cwd(), 'uploads', 'stores'),
           filename: (_req, file, cb) => {

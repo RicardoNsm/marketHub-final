@@ -69,7 +69,8 @@ export default function ProductForm() {
     "Fone de Ouvido Bluetooth SoundMax H30",
   );
 
-  const [price, setPrice] = useState<number | "">(199.9);
+  const [price, setPrice] = useState<number | "">("");
+  const [originalPrice, setOriginalPrice] = useState<number | "">("");
   const [stock, setStock] = useState<number | "">(10);
 
   const [description, setDescription] = useState(
@@ -148,6 +149,16 @@ export default function ProductForm() {
       return;
     }
 
+    if (
+      originalPrice !== "" &&
+      (Number(originalPrice) <= 0 || Number(originalPrice) <= Number(price))
+    ) {
+      setFormMessage(
+        "O preço original deve ser maior que o preço de venda.",
+      );
+      return;
+    }
+
     if (mediaFiles.length > 0) {
       if (
         coverIndex < 0 ||
@@ -217,6 +228,9 @@ export default function ProductForm() {
         productUrl: productUrl.trim(),
         name: name.trim(),
         price: Number(price),
+        ...(originalPrice !== "" && {
+          originalPrice: Number(originalPrice),
+        }),
         stock: Number(stock),
         description: description.trim(),
         categoryId: DEFAULT_CATEGORY_ID,
@@ -246,6 +260,7 @@ export default function ProductForm() {
 
       setName("");
       setPrice("");
+      setOriginalPrice("");
       setStock("");
       setDescription("");
       setProductUrl("");
@@ -332,6 +347,7 @@ export default function ProductForm() {
               <ProductFormInfo
                 name={name}
                 price={price}
+                originalPrice={originalPrice}
                 stock={stock}
                 description={description}
                 featured={featured}
@@ -343,6 +359,7 @@ export default function ProductForm() {
                 onSetCover={setCoverIndex}
                 onNameChange={setName}
                 onPriceChange={setPrice}
+                onOriginalPriceChange={setOriginalPrice}
                 onStockChange={setStock}
                 onDescriptionChange={setDescription}
                 onToggleFeatured={() => setFeatured((value) => !value)}
@@ -354,6 +371,7 @@ export default function ProductForm() {
               <ProductPreview
                 name={name}
                 price={price}
+                originalPrice={originalPrice}
                 compactDescription={compactDescription}
                 mediaFiles={mediaFiles}
                 coverIndex={coverIndex}

@@ -23,12 +23,20 @@ export type StoreProfile = {
   updatedAt?: string;
 };
 
+function normalizeStoreMediaUrl(value?: string | null): string | null {
+  if (!value || !value.startsWith("/uploads/")) return value ?? null;
+  if (!/^https?:\/\//i.test(API_BASE_URL)) return value;
+
+  return new URL(value, API_BASE_URL).toString();
+}
+
 export type StoreProductSummary = {
   id: string;
   productUrl?: string;
   name: string;
   description?: string | null;
   price: string | number;
+  originalPrice?: string | number | null;
   active?: boolean;
   createdAt?: string;
   updatedAt?: string;
@@ -66,14 +74,15 @@ function normalizeStoreProfile(store: StoreProfileApi): StoreProfile {
     userId: store.userId,
     name: store.name,
     description: store.description ?? null,
-    logo: store.logo ?? null,
-    banner: store.banner ?? null,
+    logo: normalizeStoreMediaUrl(store.logo),
+    banner: normalizeStoreMediaUrl(store.banner),
     products: store.products?.map((product) => ({
       id: product.id,
       productUrl: product.productUrl,
       name: product.name,
       description: product.description ?? null,
       price: product.price,
+      originalPrice: product.originalPrice ?? null,
       active: product.active,
       createdAt: product.createdAt,
       updatedAt: product.updatedAt,
@@ -174,6 +183,26 @@ export async function uploadCurrentStoreMedia(
   }
 
   return normalizeStoreProfile(data.data);
+}
+
+export async function createCurrentStore(
+  token: string,
+  data: Pick<StoreProfile, "name" | "description">,
+): Promise<StoreProfile> {
+  const response = await fetch(`${API_BASE_URL}/v1/stores`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(data),
+  });
+
+  if (!response.ok) {
+    throw new ApiRequestError(response.status, await readErrorMessage(response));
+  }
+
+  return normalizeStoreProfile((await response.json()) as StoreProfileApi);
 }
 
 export async function deleteCurrentStore(token: string): Promise<void> {

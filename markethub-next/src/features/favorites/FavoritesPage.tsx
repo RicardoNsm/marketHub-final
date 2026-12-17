@@ -22,6 +22,7 @@ type FavoriteApiItem = {
     id: string;
     name?: string;
     price?: string | number;
+    originalPrice?: string | number | null;
     image?: string | null;
     imageUrl?: string | null;
     images?: ProductImageSource[];
@@ -83,6 +84,7 @@ export default function Favoritos() {
           id: String(item.productId),
           name: String(item.product?.name ?? ""),
           price: Number(item.product?.price ?? 0),
+          originalPrice: item.product?.originalPrice ?? null,
           image:
             selectProductImageUrl(item.product?.images) ||
             normalizeProductImageUrl(

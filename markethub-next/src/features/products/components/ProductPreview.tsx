@@ -8,10 +8,12 @@ import {
   FiChevronRight,
   FiVolume2,
 } from "react-icons/fi";
+import ProductPrice from "@/components/shared/ProductPrice";
 
 interface ProductPreviewProps {
   name: string;
   price: number | "";
+  originalPrice: number | "";
   compactDescription: string;
   mediaFiles: File[];
   coverIndex: number;
@@ -20,6 +22,7 @@ interface ProductPreviewProps {
 export default function ProductPreview({
   name,
   price,
+  originalPrice,
   compactDescription,
   mediaFiles,
   coverIndex,
@@ -162,30 +165,16 @@ export default function ProductPreview({
         {name || "Nome do produto"}
       </h3>
 
-      <div className="mt-3 flex flex-wrap items-center gap-2">
-        <div className="gap-0">
-          <span className="text-[#FFB31A]">★★★★</span>
-          <span className="text-[#D8DDE8]">★</span>
-        </div>
-
-        <span className="text-sm text-[#68748F]">
-          (128 avaliações)
-        </span>
-      </div>
-
-      <div className="mt-4 flex flex-wrap items-center gap-3">
-        <span className="text-2xl font-bold text-[#4D22F2]">
-          R$ {Number(price || 0).toFixed(2).replace(".", ",")}
-        </span>
-
-        <span className="text-sm font-bold text-[#8993AA] line-through">
-          R$ 249,90
-        </span>
-
-        <span className="rounded-full bg-[#FFE5E8] px-3 py-1 text-xs font-bold text-[#F04455]">
-          -20%
-        </span>
-      </div>
+      {price !== "" && (
+        <ProductPrice
+          price={price}
+          originalPrice={originalPrice}
+          className="mt-4 flex flex-wrap items-baseline gap-3"
+          priceClassName="text-2xl font-bold text-[#4D22F2]"
+          originalPriceClassName="text-sm font-bold text-[#8993AA] line-through"
+          discountClassName="rounded-full bg-[#FFE5E8] px-3 py-1 text-xs font-bold text-[#F04455]"
+        />
+      )}
 
       <p className="mt-4 text-sm leading-6 text-[#2D3754]">
         {compactDescription}

@@ -1,7 +1,9 @@
 
-import { FaHeart, FaTrash, FaStar, FaRegStar } from "react-icons/fa";
+import { FaHeart, FaTrash } from "react-icons/fa";
 import type { FavoriteProduct } from "@/utils/favorites-storage";
 import AddToCartButton from "@/features/product/components/AddToCartButton";
+import ProductPrice from "@/components/shared/ProductPrice";
+import { formatCurrency } from "@/utils/product-pricing";
 
 type FavoriteCardProduct = Omit<FavoriteProduct, "id"> & {
   id: string;
@@ -49,20 +51,18 @@ export default function CardFavorito({
         {product.name}
       </h3>
 
-      <div className="flex gap-1 text-indigo-500 my-1">
-        <FaStar />
-        <FaStar />
-        <FaStar />
-        <FaStar />
-        <FaRegStar />
-      </div>
-
-      <p className="text-sm font-bold text-[#1A1C27]">
-        {product.price} no Pix
-      </p>
+      <ProductPrice
+        price={product.price}
+        originalPrice={product.originalPrice}
+        className="my-1 flex flex-wrap items-baseline gap-2"
+        priceClassName="text-sm font-bold text-[#1A1C27]"
+        originalPriceClassName="text-xs text-gray-500 line-through"
+        discountClassName="rounded-full bg-[#FFE5E8] px-2 py-1 text-[10px] font-bold text-[#F04455]"
+        suffix="no Pix"
+      />
 
       <p className="text-xs text-gray-600">
-        ou 2x de R$ 20,00
+        ou 2x de {formatCurrency(product.price / 2)}
       </p>
 
       <AddToCartButton

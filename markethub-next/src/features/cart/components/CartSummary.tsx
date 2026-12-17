@@ -1,4 +1,6 @@
 
+import { formatCurrency } from "@/utils/product-pricing";
+
 interface CartSummaryProps {
   total: number;
 }
@@ -14,7 +16,7 @@ const CartSummary = ({ total }: CartSummaryProps) => {
         <div className="flex">
           <p className="mt-[15px] text-[#6F7482]">Subtotal</p>
           <p className="mt-[15px] ml-auto font-bold">
-            R$ {total.toFixed(2)}
+            {formatCurrency(total)}
           </p>
         </div>
 
@@ -28,7 +30,7 @@ const CartSummary = ({ total }: CartSummaryProps) => {
         <div className="flex">
           <h2 className="font-bold">Total</h2>
           <p className="ml-auto font-bold">
-            R$ {total.toFixed(2)}
+            {formatCurrency(total)}
           </p>
         </div>
       </div>
