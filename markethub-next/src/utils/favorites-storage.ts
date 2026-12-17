@@ -3,6 +3,7 @@ export interface FavoriteProduct {
   id: string;
   name: string;
   price: number;
+  originalPrice?: number | string | null;
   image: string;
   description?: string;
 }

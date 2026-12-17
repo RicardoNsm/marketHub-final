@@ -1,4 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger'
+import { Type } from 'class-transformer'
 import {
   IsArray,
   IsBoolean,
@@ -11,7 +12,6 @@ import {
   Min,
   ValidateNested,
 } from 'class-validator'
-import { Type } from 'class-transformer'
 
 export class ProductMediaDTO {
   @ApiProperty({ description: 'URL pública da mídia' })
@@ -63,8 +63,16 @@ export class ProductsRequestDTO {
 
   @ApiProperty({ description: 'product price' })
   @IsNumber()
-  @IsNotEmpty()
+  @Min(0.01)
   price!: number
+
+  @ApiPropertyOptional({
+    description: 'Preço original antes do desconto, maior que o preço de venda',
+  })
+  @IsOptional()
+  @IsNumber()
+  @Min(0.01)
+  originalPrice?: number | null
 
   @ApiProperty({ description: 'product stock' })
   @IsNumber()
@@ -89,6 +97,7 @@ export class ProductsListItemDTO {
   @ApiProperty() UserId!: string
   @ApiProperty() name!: string
   @ApiProperty() price!: number
+  @ApiPropertyOptional() originalPrice?: number | null
   @ApiProperty() description!: string
   @ApiProperty() imageUrl!: string
   @ApiProperty({ format: 'date-time' }) createdAT!: string

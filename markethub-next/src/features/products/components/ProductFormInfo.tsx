@@ -14,6 +14,7 @@ import {
 interface ProductFormInfoProps {
   name: string;
   price: number | "";
+  originalPrice: number | "";
   stock: number | "";
   description: string;
   featured: boolean;
@@ -28,6 +29,7 @@ interface ProductFormInfoProps {
 
   onNameChange: (value: string) => void;
   onPriceChange: (value: number | "") => void;
+  onOriginalPriceChange: (value: number | "") => void;
   onStockChange: (value: number | "") => void;
   onDescriptionChange: (value: string) => void;
   onToggleFeatured: () => void;
@@ -37,6 +39,7 @@ interface ProductFormInfoProps {
 export default function ProductFormInfo({
   name,
   price,
+  originalPrice,
   stock,
   description,
   featured,
@@ -48,6 +51,7 @@ export default function ProductFormInfo({
   onSetCover,
   onNameChange,
   onPriceChange,
+  onOriginalPriceChange,
   onStockChange,
   onDescriptionChange,
   onToggleFeatured,
@@ -92,17 +96,18 @@ export default function ProductFormInfo({
           />
         </div>
 
-        {/* PREÇO */}
+        {/* PREÇO DE VENDA */}
         <div>
           <label className="text-sm font-bold text-[#1B2744]">
-            Preço
+            Preço de venda
           </label>
 
           <input
             className="mt-2 h-12 w-full rounded-lg border border-[#DDE3F0] px-4 text-sm text-[#1B2744] outline-none transition focus:border-[#6B3DF2] focus:ring-2 focus:ring-[#6B3DF2]/10"
             type="number"
-            min="0"
+            min="0.01"
             step="0.01"
+            required
             value={price}
             onChange={(e) =>
               onPriceChange(
@@ -110,6 +115,28 @@ export default function ProductFormInfo({
               )
             }
           />
+        </div>
+
+        <div>
+          <label className="text-sm font-bold text-[#1B2744]">
+            Preço original (opcional)
+          </label>
+
+          <input
+            className="mt-2 h-12 w-full rounded-lg border border-[#DDE3F0] px-4 text-sm text-[#1B2744] outline-none transition focus:border-[#6B3DF2] focus:ring-2 focus:ring-[#6B3DF2]/10"
+            type="number"
+            min="0.01"
+            step="0.01"
+            value={originalPrice}
+            onChange={(e) =>
+              onOriginalPriceChange(
+                e.target.value === "" ? "" : Number(e.target.value),
+              )
+            }
+          />
+          <p className="mt-1 text-xs text-[#68748F]">
+            Informe um valor maior que o preço de venda para exibir um desconto.
+          </p>
         </div>
 
         {/* ESTOQUE */}

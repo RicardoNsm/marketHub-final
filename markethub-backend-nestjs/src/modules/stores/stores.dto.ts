@@ -1,15 +1,19 @@
 import { ApiProperty } from '@nestjs/swagger'
-import { IsNotEmpty, IsOptional, IsString } from 'class-validator'
+import { IsNotEmpty, IsOptional, IsString, Matches, MaxLength } from 'class-validator'
 
 export class StoresRequestDTO {
   @ApiProperty({ description: 'store name' })
   @IsString()
   @IsNotEmpty()
+  @Matches(/\S/)
+  @MaxLength(50)
   name!: string
 
   @ApiProperty({ description: 'store description' })
   @IsString()
-  @IsOptional()
+  @IsNotEmpty()
+  @Matches(/\S/)
+  @MaxLength(500)
   description!: string
 
   @ApiProperty({ description: 'store logo URL', required: false })
@@ -38,11 +42,15 @@ export class UpdateStoresDTO {
   @ApiProperty({ description: 'store name' })
   @IsString()
   @IsNotEmpty()
+  @Matches(/\S/)
+  @MaxLength(50)
   name!: string
 
   @ApiProperty({ description: 'store description' })
   @IsString()
-  @IsOptional()
+  @IsNotEmpty()
+  @Matches(/\S/)
+  @MaxLength(500)
   description!: string
 
   @ApiProperty({ description: 'store logo URL', required: false })

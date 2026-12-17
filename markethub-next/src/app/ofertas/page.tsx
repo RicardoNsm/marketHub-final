@@ -1,8 +1,15 @@
 
 "use client";
 
+import { useEffect, useState } from "react";
+import Link from "next/link";
 import HeaderMain from "@/components/layout/HeaderMain";
+import ProductPrice from "@/components/shared/ProductPrice";
+import type { Product } from "@/components/shared/ProductCard";
 import HomeFooter from "@/features/home/components/HomeFooter";
+import { API_BASE_URL } from "@/lib/stores";
+import { selectProductImageUrl } from "@/utils/product-images";
+import { getProductPricing } from "@/utils/product-pricing";
 import {
   FiZap,
   FiClock,
@@ -11,99 +18,7 @@ import {
   FiTruck,
   FiShield,
   FiPercent,
-  FiHeart,
 } from "react-icons/fi";
-
-const products = [
-  {
-    id: 1,
-    name: "Tênis Esportivo Running Performance",
-    store: "Netshoes",
-    oldPrice: "R$ 299,90",
-    price: "R$ 179,90",
-    discount: 40,
-    image:
-      "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600",
-    tag: "MAIS VENDIDO",
-  },
-  {
-    id: 2,
-    name: "Headphone Bluetooth Premium",
-    store: "Amazon",
-    oldPrice: "R$ 399,90",
-    price: "R$ 249,90",
-    discount: 38,
-    image:
-      "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600",
-    tag: "OFERTA ESPECIAL",
-  },
-  {
-    id: 3,
-    name: "Relógio Inteligente Smartwatch",
-    store: "Shopee",
-    oldPrice: "R$ 259,90",
-    price: "R$ 149,90",
-    discount: 42,
-    image:
-      "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600",
-    tag: "PREÇO IMPERDÍVEL",
-  },
-  {
-    id: 4,
-    name: "Mochila Casual Premium",
-    store: "AliExpress",
-    oldPrice: "R$ 189,90",
-    price: "R$ 119,90",
-    discount: 37,
-    image:
-      "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=600",
-    tag: "DESTAQUE",
-  },
-  {
-    id: 5,
-    name: "Óculos de Sol Moderno",
-    store: "Mercado Livre",
-    oldPrice: "R$ 159,90",
-    price: "R$ 89,90",
-    discount: 44,
-    image:
-      "https://images.unsplash.com/photo-1511499767150-a48a237f0083?w=600",
-    tag: "MAIOR DESCONTO",
-  },
-  {
-    id: 6,
-    name: "Tênis Casual Urban",
-    store: "Netshoes",
-    oldPrice: "R$ 349,90",
-    price: "R$ 219,90",
-    discount: 37,
-    image:
-      "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600",
-    tag: "OFERTA DO DIA",
-  },
-  {
-    id: 7,
-    name: "Fone de Ouvido Sem Fio",
-    store: "Amazon",
-    oldPrice: "R$ 199,90",
-    price: "R$ 119,90",
-    discount: 40,
-    image:
-      "https://images.unsplash.com/photo-1606220945770-b5b6c2c55bf1?w=600",
-    tag: "OPORTUNIDADE",
-  },
-  {
-    id: 8,
-    name: "Relógio Minimalista",
-    store: "Shopee",
-    oldPrice: "R$ 229,90",
-    price: "R$ 139,90",
-    discount: 39,
-    image:
-      "https://images.unsplash.com/photo-1524592094714-0f0654e20314?w=600",
-    tag: "OFERTA ESPECIAL",
-  },
-];
 
 const categories = [
   "Todas as ofertas",
@@ -115,6 +30,55 @@ const categories = [
 ];
 
 const OffersPage = () => {
+  const [products, setProducts] = useState<Product[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
+
+  useEffect(() => {
+    async function loadProducts() {
+      try {
+        const response = await fetch(`${API_BASE_URL}/v1/products`, {
+          cache: "no-store",
+        });
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data?.message || "Erro ao carregar as ofertas.");
+        }
+
+        const list: Product[] = Array.isArray(data) ? data : data?.data ?? [];
+        setProducts(
+          list.filter(
+            (product) =>
+              product.active !== false &&
+              getProductPricing(product.price, product.originalPrice)
+                .discountPercent !== null,
+          ),
+        );
+      } catch (error) {
+        setLoadError(
+          error instanceof Error
+            ? error.message
+            : "Erro ao carregar as ofertas.",
+        );
+      } finally {
+        setIsLoading(false);
+      }
+    }
+
+    loadProducts();
+  }, []);
+
+  const maxDiscount = products.reduce(
+    (maximum, product) =>
+      Math.max(
+        maximum,
+        getProductPricing(product.price, product.originalPrice)
+          .discountPercent ?? 0,
+      ),
+    0,
+  );
+
   return (
     <>
       <HeaderMain />
@@ -150,7 +114,9 @@ const OffersPage = () => {
 
                 <div className="mt-7 flex flex-wrap items-center gap-3">
                   <span className="rounded-full bg-white px-6 py-3 text-sm font-bold text-[#713DF2] shadow-md">
-                    ATÉ 50% OFF
+                    {maxDiscount > 0
+                      ? `ATÉ ${maxDiscount}% OFF`
+                      : "OFERTAS DISPONÍVEIS"}
                   </span>
 
                   <span className="text-sm text-white/80">
@@ -169,8 +135,12 @@ const OffersPage = () => {
                 />
 
                 <div className="absolute right-0 top-4 z-20 rotate-12 rounded-2xl bg-white px-5 py-4 text-center text-[#713DF2] shadow-xl md:right-5">
-                  <p className="text-xs font-bold">DESCONTOS DE ATÉ</p>
-                  <p className="text-3xl font-black">50%</p>
+                  <p className="text-xs font-bold">
+                    {maxDiscount > 0 ? "DESCONTOS DE ATÉ" : "OFERTAS"}
+                  </p>
+                  <p className="text-3xl font-black">
+                    {maxDiscount > 0 ? `${maxDiscount}%` : "MARKETHUB"}
+                  </p>
                   <p className="text-[10px] font-semibold">OFF</p>
                 </div>
               </div>
@@ -272,64 +242,57 @@ const OffersPage = () => {
             </div>
 
             {/* PRODUTOS */}
-            <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-
-              {products.map((product) => (
-                <article
+            {isLoading ? (
+              <p className="mt-6 text-sm text-gray-500">
+                Carregando ofertas...
+              </p>
+            ) : loadError ? (
+              <p role="alert" className="mt-6 text-sm text-red-600">
+                {loadError}
+              </p>
+            ) : products.length > 0 ? (
+              <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+                {products.map((product) => (
+                <Link
+                  href={`/produto/${product.id}`}
                   key={product.id}
                   className="group overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl"
                 >
                   <div className="relative flex h-40 items-center justify-center overflow-hidden bg-[#F8F8FC] p-4 md:h-52">
-
                     <img
-                      src={product.image}
+                      src={
+                        selectProductImageUrl(product.images) ??
+                        "/assets/image.png"
+                      }
                       alt={product.name}
                       className="h-full w-full object-contain transition duration-500 group-hover:scale-110"
                     />
-
-                    <span className="absolute left-3 top-3 rounded-md bg-[#713DF2] px-2 py-1 text-[9px] font-bold text-white md:text-[10px]">
-                      -{product.discount}%
-                    </span>
-
-                    <span className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-white text-gray-400 shadow-sm">
-                      <FiHeart className="h-4 w-4" />
-                    </span>
                   </div>
-
                   <div className="p-3 md:p-4">
-
-                    <span className="text-[10px] font-semibold uppercase tracking-wide text-[#713DF2]">
-                      {product.store}
-                    </span>
-
                     <h3 className="mt-2 min-h-[40px] text-xs font-semibold leading-5 text-[#282729] md:text-sm">
                       {product.name}
                     </h3>
-
-                    <p className="mt-3 text-xs text-gray-400 line-through">
-                      {product.oldPrice}
-                    </p>
-
-                    <div className="mt-1 flex items-center justify-between gap-1">
-                      <span className="text-lg font-extrabold text-[#282729] md:text-xl">
-                        {product.price}
-                      </span>
-                    </div>
-
-                    <p className="mt-1 text-[10px] font-medium text-green-600">
-                      Economize {product.discount}%
-                    </p>
-
+                    <ProductPrice
+                      price={product.price}
+                      originalPrice={product.originalPrice}
+                      className="mt-3 flex flex-wrap items-baseline gap-2"
+                      priceClassName="text-lg font-extrabold text-[#282729] md:text-xl"
+                      originalPriceClassName="text-xs text-gray-400 line-through"
+                      discountClassName="rounded-full bg-[#FFE5E8] px-2 py-1 text-[10px] font-bold text-[#F04455]"
+                    />
                     <div className="mt-4 flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#713DF2] to-[#287FF0] py-2.5 text-xs font-bold text-white">
                       Conferir oferta
                       <FiArrowRight />
                     </div>
-
                   </div>
-                </article>
-              ))}
-
-            </div>
+                </Link>
+                ))}
+              </div>
+            ) : (
+              <p className="mt-6 text-sm text-gray-500">
+                Ainda não há produtos com desconto cadastrados.
+              </p>
+            )}
           </section>
 
           {/* BANNER FINAL */}
@@ -360,10 +323,6 @@ const OffersPage = () => {
 
             </div>
           </section>
-
-          <p className="mt-6 text-center text-[10px] text-gray-400">
-            * Layout demonstrativo. Produtos, preços e descontos ilustrativos.
-          </p>
 
         </div>
       </main>

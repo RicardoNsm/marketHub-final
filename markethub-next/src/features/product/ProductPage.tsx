@@ -5,14 +5,13 @@ import { useParams } from "next/navigation";
 import {
   FaHeart,
   FaRegHeart,
-  FaStar,
-  FaRegStar,
   FaTruck,
   FaUndoAlt,
   FaShieldAlt,
 } from "react-icons/fa";
 import { FiMaximize2, FiTag, FiZap } from "react-icons/fi";
 import HeaderMain from "@/components/layout/HeaderMain";
+import ProductPrice from "@/components/shared/ProductPrice";
 import { API_BASE_URL } from "@/lib/stores";
 import type { FavoriteProduct } from "@/utils/favorites-storage";
 import AddToCartButton from "./components/AddToCartButton";
@@ -23,6 +22,7 @@ type ProductApiItem = {
   userId?: string;
   name?: string;
   price?: string | number;
+  originalPrice?: string | number | null;
   description?: string | null;
   productUrl?: string | null;
   images?: {
@@ -117,6 +117,7 @@ const Product = () => {
           userId: selected.userId,
           name: String(selected.name ?? ""),
           price: Number(selected.price ?? 0),
+          originalPrice: selected.originalPrice ?? null,
           image: mainImage,
           images,
           description: String(selected.description ?? ""),
@@ -273,11 +274,6 @@ const Product = () => {
 
   if (!product) return null;
 
-  const discountPercent = 15;
-  const originalPrice = product.price
-    ? product.price / (1 - discountPercent / 100)
-    : 0;
-
   const galleryImages =
     product.images && product.images.length > 0
       ? product.images.map((image) => image.imageUrl)
@@ -360,10 +356,6 @@ const Product = () => {
                 <FiMaximize2 className="h-4 w-4" />
               </button>
 
-              <span className="absolute left-5 top-5 rounded-full bg-[#6B3DF2] px-3 py-1 text-xs font-semibold text-white">
-                -{discountPercent}%
-              </span>
-
               <div className="flex items-center justify-center">
                 <img
                   className="h-64 w-full object-contain sm:h-80 md:h-96"
@@ -411,11 +403,6 @@ const Product = () => {
             </div>
 
             <div className="rounded-3xl bg-white p-5 shadow-xl sm:p-6">
-              <span className="flex w-fit items-center gap-2 rounded-full bg-[#F2EDFF] px-3 py-1 text-xs font-semibold text-[#6B3DF2]">
-                <FaStar className="h-3 w-3" />
-                Mais vendido
-              </span>
-
               <div className="mt-4 flex items-start justify-between gap-3">
                 <h1 className="text-2xl font-bold text-[#1D1B21]">
                   {product.name}
@@ -435,31 +422,14 @@ const Product = () => {
                 </button>
               </div>
 
-              <div className="mt-2 flex items-center gap-2 text-sm text-gray-500">
-                <div className="flex items-center gap-1 text-[#6B3DF2]">
-                  <FaStar />
-                  <FaStar />
-                  <FaStar />
-                  <FaStar />
-                  <FaRegStar className="text-gray-300" />
-                </div>
-                <span>4.6</span>
-                <span className="text-gray-400">(250 avaliacoes)</span>
-              </div>
-
-              <div className="mt-4 flex flex-wrap items-end gap-3">
-                <div className="text-3xl font-bold text-[#6B3DF2]">
-                  R$ {product.price.toFixed(2)}
-                </div>
-
-                <div className="text-sm text-gray-400 line-through">
-                  R$ {originalPrice.toFixed(2)}
-                </div>
-
-                <span className="rounded-full bg-[#EFE9FF] px-2 py-1 text-xs font-semibold text-[#6B3DF2]">
-                  -{discountPercent}%
-                </span>
-              </div>
+              <ProductPrice
+                price={product.price}
+                originalPrice={product.originalPrice}
+                className="mt-4 flex flex-wrap items-baseline gap-3"
+                priceClassName="text-3xl font-bold text-[#6B3DF2]"
+                originalPriceClassName="text-sm text-gray-400 line-through"
+                discountClassName="rounded-full bg-[#EFE9FF] px-2 py-1 text-xs font-semibold text-[#6B3DF2]"
+              />
 
               <div className="mt-5">
                 <div className="text-sm font-semibold text-[#1D1B21]">

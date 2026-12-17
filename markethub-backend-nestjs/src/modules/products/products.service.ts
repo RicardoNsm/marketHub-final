@@ -12,6 +12,7 @@ import { PrismaService } from '../../prisma/prisma.service'
 import { ShopeeService } from '../affiliates/integrations/shopee/shopee.service'
 import { generateTrackingId } from '../affiliates/integrations/shopee/utils/generate-tracking-id'
 import { UsersService } from '../users/users.service'
+import { assertValidProductPricing } from './product-pricing.validation'
 import { ProductsRequestDTO } from './products.dto'
 
 type ProductMediaData = {
@@ -114,6 +115,8 @@ export class ProductsService {
   }
 
   async create(data: ProductsRequestDTO) {
+    assertValidProductPricing(data.price, data.originalPrice)
+
     const userId = this.requestContext.getUserId()
 
     const user = await this.userService.findById(userId)
@@ -189,6 +192,7 @@ export class ProductsService {
         name: data.name,
         description: data.description,
         price: data.price,
+        originalPrice: data.originalPrice ?? null,
         stock: data.stock,
         userId,
         storeId,
@@ -213,6 +217,8 @@ export class ProductsService {
   }
 
   async update(id: string, data: ProductsRequestDTO) {
+    assertValidProductPricing(data.price, data.originalPrice)
+
     const mediaItems = normalizeMedia(data)
 
     return this.prisma.product.update({
@@ -221,6 +227,9 @@ export class ProductsService {
         name: data.name,
         description: data.description,
         price: data.price,
+        ...(data.originalPrice !== undefined && {
+          originalPrice: data.originalPrice,
+        }),
         stock: data.stock,
 
         ...(data.categoryId && {

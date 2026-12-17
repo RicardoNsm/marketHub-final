@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { FaStar, FaRegStar } from "react-icons/fa";
 import { useRouter } from "next/navigation";
 import { selectProductImageUrl } from "@/utils/product-images";
+import ProductPrice from "./ProductPrice";
+import { formatCurrency } from "@/utils/product-pricing";
 
 export interface ProductImage {
   id: string;
@@ -19,8 +20,10 @@ export interface Product {
   id: string | number;
   name: string;
   price: number | string;
+  originalPrice?: number | string | null;
   description?: string;
   productUrl?: string | null;
+  active?: boolean;
   images?: ProductImage[];
 }
 
@@ -38,7 +41,7 @@ export default function ProductCard({
 
   const displayImage = selectProductImageUrl(product.images);
 
-  const parsedPrice = Number(product.price) || 0;
+  const parsedPrice = Number(product.price);
 
   return (
     <article
@@ -67,20 +70,18 @@ export default function ProductCard({
           {product.name}
         </h3>
 
-        <div className="my-1 flex gap-1 text-indigo-500" aria-label="Avaliação 4 de 5">
-          <FaStar />
-          <FaStar />
-          <FaStar />
-          <FaStar />
-          <FaRegStar />
-        </div>
-
-        <p className="text-sm font-bold text-[#1A1C27] dark:text-gray-100">
-          R$ {parsedPrice.toFixed(2)} no Pix
-        </p>
+        <ProductPrice
+          price={product.price}
+          originalPrice={product.originalPrice}
+          className="my-1 flex flex-wrap items-baseline gap-2"
+          priceClassName="text-sm font-bold text-[#1A1C27] dark:text-gray-100"
+          originalPriceClassName="text-xs text-gray-500 line-through"
+          discountClassName="rounded-full bg-[#FFE5E8] px-2 py-1 text-[10px] font-bold text-[#F04455]"
+          suffix="no Pix"
+        />
 
         <p className="text-xs text-gray-600 dark:text-gray-300">
-          ou 2x de R$ {(parsedPrice / 2).toFixed(2)}
+          ou 2x de {formatCurrency(parsedPrice / 2)}
         </p>
       </div>
     </article>

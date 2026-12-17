@@ -8,6 +8,7 @@ import {
 } from "@/utils/product-images";
 import { API_BASE_URL } from "@/lib/stores";
 import CartRemoveButton from "./CartRemoveButton";
+import ProductPrice from "@/components/shared/ProductPrice";
 
 const API_URL = `${API_BASE_URL}/v1`;
 
@@ -19,6 +20,7 @@ interface CartItem {
     id: string;
     name: string;
     price: number | string;
+    originalPrice?: number | string | null;
     stock: number;
     images: ProductImageSource[];
   };
@@ -125,12 +127,18 @@ const CartList = ({ onTotalChange }: CartListProps) => {
                 Quantidade: {item.quantity}
               </p>
 
-              <span className="text-blue-600 font-semibold">
-                R${" "}
-                {(
-                  Number(item.product.price) * item.quantity
-                ).toFixed(2)}
-              </span>
+              <ProductPrice
+                price={Number(item.product.price) * item.quantity}
+                originalPrice={
+                  item.product.originalPrice == null
+                    ? null
+                    : Number(item.product.originalPrice) * item.quantity
+                }
+                className="mt-1 flex flex-wrap items-baseline gap-2"
+                priceClassName="font-semibold text-blue-600"
+                originalPriceClassName="text-sm text-gray-500 line-through"
+                discountClassName="rounded-full bg-[#FFE5E8] px-2 py-1 text-xs font-bold text-[#F04455]"
+              />
 
               <CartRemoveButton
                 productId={item.productId}
